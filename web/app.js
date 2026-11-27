@@ -1204,7 +1204,11 @@ function viewSettings(v) {
   <div class="card set-card">
     <p class="hint">Keys and knobs on any keyboard connected to this computer (e.g. volume knobs that send volume keys). Works while Scarlett ReMix is running — see the tray icon. Combinations with Ctrl, Alt, Shift or Win work too: hold them while pressing the key. Level keys take the volume over from the knob when automatic takeover is on (Monitor section).</p>
     ${keyRows}
-    <div class="set-row"><label class="k" for="keystep">Step per key / encoder click</label><div class="v"><select id="keystep" class="sel" style="width:140px">${[0.5, 1, 2, 3].map((s) => `<option value="${s}" ${s === ctl.step ? "selected" : ""}>${s} dB</option>`).join("")}</select></div></div>
+    <div class="set-row"><div class="k">Volume steps<small>Like the faders: every click moves the same distance along the fader, so it covers many dB at low volume and fine steps near 0 dB, like the Windows volume. Fixed dB: every click changes the level by the same number of dB.</small></div>
+      <div class="v"><div class="seg"><button data-curve="log" class="${ctl.curve !== "linear" ? "on" : ""}">Like the faders</button><button data-curve="linear" class="${ctl.curve === "linear" ? "on" : ""}">Fixed dB</button></div></div></div>
+    <div class="set-row"><label class="k" for="keystep">Step per key / encoder click</label><div class="v">${ctl.curve === "linear"
+      ? `<select id="keystep" class="sel" style="width:140px">${[0.5, 1, 2, 3].map((s) => `<option value="${s}" ${s === ctl.step ? "selected" : ""}>${s} dB</option>`).join("")}</select>`
+      : `<select id="keystep" class="sel" style="width:170px">${[1, 2, 3, 5].map((s) => `<option value="${s}" ${s === (ctl.step_pct ?? 2) ? "selected" : ""}>${s} % of the fader</option>`).join("")}</select>`}</div></div>
     <label class="check"><input type="checkbox" id="keysup" ${ctl.suppress ? "checked" : ""}> Block assigned keys for Windows (e.g. don't change the system volume)</label>
   </div>
   <h2 class="sec">MIDI</h2>
@@ -1277,7 +1281,8 @@ function viewSettings(v) {
   document.querySelectorAll("[data-osdpos]").forEach((b) => b.onclick = () => cmd({ op: "prefs", field: "osd_pos", value: b.dataset.osdpos }));
   const hwx = $("#hwmonexp");
   if (hwx) hwx.onchange = (e) => cmd({ op: "prefs", field: "hw_monitor_exp", value: e.target.checked });
-  $("#keystep").onchange = (e) => cmd({ op: "controls", field: "step", value: +e.target.value });
+  $("#keystep").onchange = (e) => cmd({ op: "controls", field: ctl.curve === "linear" ? "step" : "step_pct", value: +e.target.value });
+  document.querySelectorAll("[data-curve]").forEach((b) => b.onclick = () => cmd({ op: "controls", field: "curve", value: b.dataset.curve }));
   $("#backup-file").onchange = async (e) => {
     const f = e.target.files[0];
     e.target.value = "";

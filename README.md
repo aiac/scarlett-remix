@@ -35,7 +35,7 @@ It talks to the interface **through Focusrite's own Windows driver**: no Zadig, 
 - optional panel password (this computer can stay password-free)
 - four themes that change the look and feel, not just the colours (a square grey instrument, a machined night console, a darkroom under a red safelight, moulded keys on warm paper), stored with each preset
 - phone friendly, can be added to the home screen; system tray icon, start with Windows
-- keyboard shortcuts (volume knobs on a keyboard work out of the box) and MIDI learn for every fader and button
+- keyboard shortcuts (volume knobs on a keyboard work out of the box, stepping along the fader curve: big steps at low volume, fine ones near 0 dB; fixed dB steps as an option) and MIDI learn for every fader and button
 - Home Assistant, two ways: MQTT auto-discovery or a native integration (local push, no broker)
 - an **audio watcher** that switches studio monitors on smart plugs when something plays and off after silence, sends levels to WLED strips and HTTP endpoints
 

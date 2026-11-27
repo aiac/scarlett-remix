@@ -106,7 +106,7 @@ def default_config():
         "presets": {},
         "preset": {"name": None, "dirty": False},
         # keyboard / MIDI control (not part of presets)
-        "controls": {"keys": {}, "suppress": True, "step": 1.0,
+        "controls": {"keys": {}, "suppress": True, "step": 1.0, "curve": "log", "step_pct": 2.0,
                      "midi": {"device": "", "channel": 0, "map": {}}},
         "watcher": {},          # SoundWatcher port (watcher.py fills defaults)
         "ha": {},               # Home Assistant / MQTT (ha.py fills defaults)

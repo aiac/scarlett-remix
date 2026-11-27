@@ -75,6 +75,22 @@ def _step_db(cur, delta, floor):
     return E.GAIN_MIN if v < floor else v
 
 
+def step_level(cur, clicks, ctl, top=0.0, floor=-80.0):
+    """One or more key presses / encoder clicks on a level.
+    curve "log" (default): every click moves the same distance along the fader (the panel's fader taper), so
+    near the bottom a click covers many dB and near 0 dB a fine step, like the Windows volume.
+    curve "linear": every click is the same number of dB."""
+    if ctl.get("curve", "log") == "linear":
+        return _step_db(cur, clicks * ctl["step"], floor)
+    p = db_to_pos(cur) + clicks * ctl.get("step_pct", 2.0) / 100
+    if p <= 0.004:
+        return E.GAIN_MIN
+    v = pos_to_db(min(p, db_to_pos(top)), top=top)
+    if v == cur and cur < top and clicks > 0 or v == cur and clicks < 0:   # never get stuck on the 0.5 dB grid
+        v = cur + (0.5 if clicks > 0 else -0.5)
+    return min(v, top)
+
+
 def key_name(vk, scan):
     if vk in VK_NAMES:
         return VK_NAMES[vk]
@@ -159,6 +175,12 @@ class Controls:
                     cfg["suppress"] = bool(v)
                 elif f == "step":
                     cfg["step"] = E.clamp(float(v), 0.25, 6)
+                elif f == "step_pct":
+                    cfg["step_pct"] = E.clamp(float(v), 0.5, 10)
+                elif f == "curve":
+                    if v not in ("log", "linear"):
+                        raise ValueError("bad curve")
+                    cfg["curve"] = v
                 elif f == "midi_device":
                     cfg["midi"]["device"] = str(v)
                 elif f == "midi_channel":
@@ -343,7 +365,6 @@ class Controls:
         eng, cfg = self.engine, self.engine.cfg
         parts = target.split(":")
         t = parts[0]
-        stepdb = self.cfg["step"]
         if t in ("lv", "lv+", "lv-"):
             mon = cfg["monitor"]
             if mon["hw_control"]:
@@ -353,8 +374,7 @@ class Controls:
             if absolute is not None and t == "lv":
                 v = pos_to_db(absolute * db_to_pos(0), top=0.0)
             else:
-                delta = (-1 if t == "lv-" else 1) * step * stepdb
-                v = _step_db(mon["level"], delta, floor=-80.0)
+                v = step_level(mon["level"], (-1 if t == "lv-" else 1) * step, self.cfg, top=0.0, floor=-80.0)
             eng.command({"op": "monitor", "field": "level", "value": E.clamp(v, E.GAIN_MIN, 0.0)})
         elif t in ("g", "m", "p"):
             k = int(parts[1])
@@ -367,7 +387,7 @@ class Controls:
                 eng.command({"op": "strip", "mix": k, "ch": ch, "field": "pan", "value": E.clamp(v, -1, 1)})
                 return
             cur = cfg["mixes"][k]["master"] if t == "m" else cfg["mixes"][k]["strips"][int(parts[2])]["gain"]
-            v = pos_to_db(absolute) if absolute is not None else _step_db(cur, step * stepdb, floor=-60.0)
+            v = pos_to_db(absolute) if absolute is not None else step_level(cur, step, self.cfg, top=E.GAIN_MAX, floor=-60.0)
             v = E.clamp(v, E.GAIN_MIN, E.GAIN_MAX)
             if t == "m":
                 eng.command({"op": "mix", "mix": k, "field": "master", "value": v})
