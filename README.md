@@ -2,6 +2,8 @@
 
 *by [AIAC](https://aiac.pl)*
 
+**Focusrite has left the first-generation Scarlett behind.** Focusrite Control and Focusrite Control 2 support only the newer generations, so a 1st Gen owner is stuck with Scarlett MixControl: a desktop app that runs only on the computer the interface is plugged into and has not grown in years. The hardware itself is still excellent, with a full matrix mixer, flexible routing and plenty of I/O. Scarlett ReMix gives it the control software it never got: the whole mixer on any phone, tablet or computer, presets one tap away, keyboard and MIDI control, Home Assistant, and a look you can change.
+
 > **Testers wanted: Scarlett 6i6, 8i6, 18i6 and 18i8 (1st Gen).** Scarlett ReMix is built and tested on the 18i20. The other 1st-gen models are supported from the Linux driver's map of them, but nobody has tried them yet. If you own one, please run it and [open an issue](https://github.com/aiac/scarlett-remix/issues) saying what works: routing, mixer, levels, meters, Dim and Mute, and the experimental front-panel option (see [Supported interfaces](#supported-interfaces)).
 
 A modern control panel for the **Focusrite Scarlett 1st Gen** (18i20, plus 18i8, 18i6, 8i6 and 6i6 awaiting testers) on Windows — the mixer, routing and monitor section of Scarlett MixControl, rebuilt as a web app you can use from the desktop or any phone on your network.
@@ -45,14 +47,20 @@ It talks to the interface **through Focusrite's own Windows driver**: no Zadig, 
 
 | | MixControl | Scarlett ReMix |
 | --- | --- | --- |
-| Where it runs | on the computer the interface is plugged into | on that computer and on any phone, tablet or browser on your network |
-| Mixer, routing, monitor section | ✓ | ✓ (same registers, same behaviour, hardware LEDs included) |
-| Presets | open and save dialogs | one tap from any screen, each with its theme; export, import, full backup in one file |
+| Where you control it from | the computer the interface is plugged into | that computer, plus every phone, tablet or laptop with a browser on your network; nothing to install on them |
+| Phones and tablets | — | a touch layout with large controls; add it to the home screen and it opens like an app |
+| Mixer, routing, monitor section | ✓ | ✓ the same registers and behaviour, hardware Dim/Mute LEDs included |
+| Presets | open and save dialogs | one tap from any screen (the chip in the top bar), saved with their theme |
+| Backup | preset files | every setting, preset and binding in one file, export and import |
+| Monitor knob vs software level | a switch | a seamless hand-over both ways, the knob position shown live, automatic takeover when you touch the volume |
+| On-screen volume | — | an overlay on the computer's screen whenever the level changes, knob included |
 | Speaker switching | Main / Alt | any number of speaker sets, any output pairs |
-| Keyboard and MIDI control | — | learn any key, volume knob or MIDI control for any fader or button |
+| Keyboard | — | learn any key or combination (Ctrl, Alt, Shift, Win) for any fader or button; keyboard volume knobs work out of the box |
+| MIDI | — | MIDI learn for every fader and button, from any device and channel; absolute, relative (encoders) and toggle controls |
+| Look | one fixed look | four themes that change colours, type and shape, a light one included |
 | Home Assistant | — | MQTT discovery or a native integration, both ways |
-| Smart plugs, WLED, HTTP | — | built-in audio watcher |
-| Interface | desktop window | web panel with a phone layout and four themes |
+| Smart plugs, WLED, HTTP | — | a built-in audio watcher: speakers on when audio plays, off after silence |
+| Access | — | an optional panel password |
 
 ## Requirements
 

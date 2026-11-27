@@ -799,13 +799,19 @@ function footLine() {
 }
 function viewAbout(v) {
   const rows = [
-    ["Where it runs", "On the computer the interface is plugged into", "On that computer and on any phone, tablet or browser on your network"],
-    ["Presets", "Open and save dialogs", "One tap from any screen, each with its theme; export, import and a full backup in one file"],
+    ["Where you control it from", "The computer the interface is plugged into", "That computer and every phone, tablet or laptop with a browser on your network"],
+    ["Phones and tablets", "—", "A touch layout; add it to the home screen and it opens like an app"],
+    ["Presets", "Open and save dialogs", "One tap from any screen, saved with their theme"],
+    ["Backup", "Preset files", "Every setting, preset and binding in one file"],
+    ["Knob vs software level", "A switch", "A seamless hand-over, the knob shown live, automatic takeover"],
+    ["On-screen volume", "—", "An overlay on this computer's screen when the level changes"],
     ["Speaker switching", "Main / Alt", "Any number of speaker sets, any output pairs"],
-    ["Keyboard and MIDI", "—", "Learn any key, volume knob or MIDI control for any fader or button"],
+    ["Keyboard", "—", "Learn any key or combination with Ctrl, Alt, Shift or Win"],
+    ["MIDI", "—", "MIDI learn for every fader and button: absolute, relative and toggle"],
+    ["Look", "One fixed look", "Four themes that change colours, type and shape"],
     ["Home Assistant", "—", "MQTT discovery or a native integration, both ways"],
     ["Smart plugs and LEDs", "—", "Audio watcher: speakers on when audio plays, off after silence; WLED and HTTP"],
-    ["Interface", "Desktop window", "Web panel with a phone layout and four themes"],
+    ["Access", "—", "An optional panel password"],
   ].map(([k, a, b]) => `<tr><th scope="row">${k}</th><td class="muted" data-l="MixControl">${a}</td><td data-l="Scarlett ReMix">${b}</td></tr>`).join("");
   v.innerHTML = `<div class="about">
     <div class="about-head">
@@ -815,7 +821,7 @@ function viewAbout(v) {
     <p class="about-lead">A modern control panel for the Focusrite Scarlett 1st Gen (18i20, 18i8, 18i6, 8i6 and 6i6): the mixer, routing and monitor section of Scarlett MixControl, from any browser on your network.</p>
     <h2 class="sec">Why it exists</h2>
     <div class="card about-card">
-      <p>The first-generation Scarlett is still a fine interface, but its only control app is MixControl: a desktop window that works only on the computer the interface is plugged into. Focusrite's newer apps don't support it.</p>
+      <p>Focusrite has left the first-generation Scarlett behind: Focusrite Control and Focusrite Control 2 support only the newer generations, and the 1st Gen is left with MixControl, a desktop app that works only on the computer the interface is plugged into. The hardware is still excellent.</p>
       <p>Scarlett ReMix talks to the interface through Focusrite's own driver, exactly like MixControl, so there is no driver swap and audio and ASIO keep running. It puts the whole mixer on a phone or tablet, makes presets one tap away and connects the interface to Home Assistant.</p>
       <p>The audio watcher came from a simpler need: studio monitors without a standby mode, switched on smart plugs when something plays and off again after silence.</p>
     </div>
