@@ -1,0 +1,183 @@
+/* Design tokens. Structure (space, type, motion) is shared; colour comes from one of four themes,
+   chosen with data-skin on <html> and saved with presets:
+     graphite (default)  Hallmark Rim material in neutral grey: square hairline surfaces, no shadows,
+                         Geist with Geist Mono for every measurement, classic grey fader caps
+     midnight            Hallmark Ribbon "two-in-the-morning": blue-black paper, machined parts, gold-lit faders
+     redline             Hallmark Darkroom, red safelight: warm print-black, grained wells, zero radius,
+                         Sofia Sans Extra Condensed capitals over Barlow
+     daylight            Hallmark Dose: warm paper, lifted white surfaces, moulded controls, one green,
+                         Schibsted Grotesk over Instrument Sans
+   Every colour used by style.css comes from here. */
+:root {
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-2xs: 0.6875rem; --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
+  --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --font-display: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: "JetBrains Mono", ui-monospace, monospace;
+  --radius-card: 16px; --radius-part: 6px; --radius-control: 8px; --radius-pill: 999px; --rule-hair: 1px;
+  --tracking-display: -0.02em; --display-weight: 500;
+  --nav-w: 92px; --outputs-w: 208px; --strip-w: 92px;
+  --font-measure: var(--font-display); --weight-measure: 500;
+}
+@media (max-width: 900px) { :root { --strip-w: 78px; } }
+
+/* ------------------------------------------------------------------ shared dark-theme parts */
+:root, :root[data-skin="midnight"], :root[data-skin="redline"] {
+  color-scheme: dark;
+  --edge-light: inset 0 1px 0 oklch(100% 0 0 / 0.08);
+  --edge-lit: inset 0 1px 0 oklch(100% 0 0 / 0.35);
+  --shadow-part: 0 1px 0 oklch(0% 0 0 / 0.5), 0 8px 16px -6px oklch(0% 0 0 / 0.6);
+  --shadow-panel: 0 1px 0 oklch(0% 0 0 / 0.4), 0 24px 48px -16px oklch(0% 0 0 / 0.65);
+  --shadow-well: inset 0 1px 3px oklch(0% 0 0 / 0.7), inset 0 0 0 1px oklch(0% 0 0 / 0.5);
+
+  /* functional states (each a fill + its ink, 4.5:1 or better) */
+  --state-mute: oklch(67% 0.13 250); --state-mute-ink: oklch(14% 0.03 250);
+  --state-solo: oklch(84% 0.13 92); --state-solo-ink: oklch(20% 0.04 92);
+  --state-pfl: oklch(74% 0.12 165); --state-pfl-ink: oklch(17% 0.03 165);
+  --state-cut: oklch(66% 0.16 28); --state-cut-ink: oklch(15% 0.03 28);
+  --state-dim: oklch(80% 0.11 75); --state-dim-ink: oklch(20% 0.03 75);
+  --state-mono: oklch(77% 0.1 295); --state-mono-ink: oklch(15% 0.03 295);
+  --state-talk: oklch(78% 0.13 150); --state-talk-ink: oklch(16% 0.03 150);
+  --state-link: oklch(76% 0.08 240);
+  --color-ok: oklch(74% 0.13 150); --color-warn: oklch(80% 0.11 75); --color-error: oklch(68% 0.15 27);
+  --color-error-ink: oklch(84% 0.06 27); --color-error-bg: oklch(22% 0.05 27); --color-error-rule: oklch(34% 0.07 27);
+  --color-warn-bg: oklch(22% 0.04 75); --color-warn-rule: oklch(34% 0.06 75); --color-warn-ink: oklch(88% 0.07 80);
+  --color-info-bg: oklch(21% 0.04 250); --color-info-rule: oklch(33% 0.06 250); --color-info-ink: oklch(88% 0.04 250);
+
+  /* meters: level ramp (data, not decoration) */
+  --meter-low: oklch(62% 0.12 155); --meter-mid: oklch(74% 0.14 145); --meter-high: oklch(84% 0.13 95);
+  --meter-hot: oklch(78% 0.13 65); --meter-clip: oklch(64% 0.2 28); --meter-peak: oklch(93.5% 0.012 85 / 0.75);
+
+  /* classic fader: plain grey cap with a white index line, unlit slot */
+  --fader-fill: none;
+  --fader-cap: linear-gradient(#5a616c, #3a4049 45%, #2c3139 55%, #454c56);
+  --fader-cap-active: linear-gradient(#6c7480, #464d57 45%, #353b44 55%, #535b66);
+  --fader-line: oklch(94% 0.005 250 / 0.85); --fader-line-glow: none;
+}
+
+/* ------------------------------------------------------------------ graphite (default) */
+:root {
+  --color-paper: oklch(15.5% 0.004 260); --color-paper-2: oklch(18.6% 0.004 260); --color-paper-3: oklch(21.8% 0.005 260);
+  --color-paper-4: oklch(25.2% 0.005 260);
+  --color-ink: oklch(93.5% 0.004 85); --color-ink-2: oklch(84% 0.005 85); --color-muted: oklch(72% 0.006 260); --color-faint: oklch(58% 0.006 260);
+  --color-rule: oklch(29% 0.005 260); --color-rule-2: oklch(24% 0.005 260); --color-rule-strong: oklch(37% 0.006 260);
+  --color-accent: oklch(82% 0.095 68); --color-accent-ink: oklch(20% 0.03 62); --color-accent-soft: oklch(36% 0.06 68);
+  --color-accent-glow: oklch(82% 0.095 68 / 0.35); --color-focus: oklch(82% 0.095 68);
+  --color-well: oklch(11.5% 0.003 260);
+  --metal-hi: oklch(46% 0.006 260); --metal-lo: oklch(27% 0.006 260); --metal-grip: oklch(17% 0.005 260);
+  --scrim: oklch(6% 0.003 260 / 0.72);
+  /* Rim: square, hairlines, depth by lightness only, mono for what measures */
+  --font-display: "Geist", ui-sans-serif, system-ui, sans-serif; --font-body: var(--font-display);
+  --font-outlier: "Geist Mono", ui-monospace, monospace; --font-measure: var(--font-outlier); --weight-measure: 400;
+  --radius-card: 0; --radius-part: 0; --radius-control: 0; --radius-pill: 0;
+  --display-weight: 500; --tracking-display: -0.03em;
+  --edge-light: none; --edge-lit: none;
+  --shadow-part: 0 1px 0 oklch(0% 0 0 / 0.45);
+  --shadow-panel: none;
+  --shadow-well: inset 0 0 0 1px var(--color-rule);
+}
+
+/* ------------------------------------------------------------------ midnight (Ribbon two-in-the-morning) */
+:root[data-skin="midnight"] {
+  --color-paper: oklch(13.2% 0.022 258); --color-paper-2: oklch(16.4% 0.022 258); --color-paper-3: oklch(19.6% 0.022 258);
+  --color-paper-4: oklch(23% 0.022 258);
+  --color-ink: oklch(93.5% 0.012 85); --color-ink-2: oklch(84% 0.014 85); --color-muted: oklch(72% 0.02 255); --color-faint: oklch(58% 0.02 255);
+  --color-rule: oklch(27% 0.022 258); --color-rule-2: oklch(22% 0.022 258); --color-rule-strong: oklch(35% 0.022 258);
+  --color-accent: oklch(82% 0.095 68); --color-accent-ink: oklch(20% 0.03 62); --color-accent-soft: oklch(36% 0.06 68);
+  --color-accent-glow: oklch(82% 0.095 68 / 0.35); --color-focus: oklch(82% 0.095 68);
+  --color-well: oklch(10.5% 0.02 258);
+  --metal-hi: oklch(44% 0.012 255); --metal-lo: oklch(25% 0.014 255); --metal-grip: oklch(16% 0.012 255);
+  --scrim: oklch(5% 0.02 258 / 0.72);
+  /* machined fader: slot lit to the level, knurled cap, lit index line */
+  --fader-fill: linear-gradient(to top, var(--color-accent-soft), var(--color-accent));
+  --fader-cap: repeating-linear-gradient(to bottom, transparent 0 2px, var(--metal-grip) 2px 3px), linear-gradient(var(--metal-hi), var(--metal-lo));
+  --fader-cap-active: repeating-linear-gradient(to bottom, transparent 0 2px, var(--metal-grip) 2px 3px), linear-gradient(var(--metal-hi), var(--metal-hi));
+  --fader-line: var(--color-accent); --fader-line-glow: 0 0 6px var(--color-accent-glow);
+  --fader-fill-ro: var(--color-rule-strong);
+  --font-display: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: "JetBrains Mono", ui-monospace, monospace; --font-measure: var(--font-display); --weight-measure: 500;
+  --radius-card: 16px; --radius-part: 6px; --radius-control: 8px; --radius-pill: 999px;
+  --display-weight: 500; --tracking-display: -0.02em;
+}
+
+/* ------------------------------------------------------------------ redline */
+:root[data-skin="redline"] {
+  --color-paper: oklch(12.5% 0.008 55); --color-paper-2: oklch(16% 0.009 55); --color-paper-3: oklch(20.5% 0.01 55);
+  --color-paper-4: oklch(24.5% 0.011 55);
+  --color-ink: oklch(92% 0.012 78); --color-ink-2: oklch(80% 0.012 75); --color-muted: oklch(66% 0.012 65); --color-faint: oklch(55% 0.012 65);
+  --color-rule: oklch(29% 0.01 55); --color-rule-2: oklch(22% 0.009 55); --color-rule-strong: oklch(37% 0.012 55);
+  --color-accent: oklch(62% 0.19 32); --color-accent-ink: oklch(12.5% 0.008 55); --color-accent-soft: oklch(44% 0.16 32);
+  --color-accent-glow: oklch(62% 0.19 32 / 0.4); --color-focus: oklch(68% 0.17 32);
+  --color-well: oklch(9.5% 0.007 55);
+  --metal-hi: oklch(42% 0.01 55); --metal-lo: oklch(24% 0.01 55); --metal-grip: oklch(15% 0.008 55);
+  --scrim: oklch(6% 0.006 55 / 0.78);
+  --fader-line: oklch(64% 0.19 32); --fader-line-glow: 0 0 6px oklch(62% 0.19 32 / 0.45);
+  /* Darkroom: zero radius, depth by lightness, condensed capitals over Barlow, grain on the wells */
+  --font-display: "Sofia Sans Extra Condensed", ui-sans-serif, sans-serif;
+  --font-body: "Barlow", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: var(--font-body); --font-measure: var(--font-display); --weight-measure: 400;
+  --radius-card: 0; --radius-part: 0; --radius-control: 0; --radius-pill: 0;
+  --display-weight: 300; --tracking-display: -0.005em;
+  --edge-light: none; --edge-lit: none;
+  --shadow-part: 0 1px 0 oklch(0% 0 0 / 0.5);
+  --shadow-panel: none;
+  --shadow-well: inset 0 0 0 1px var(--color-rule);
+  --grain: 0.05;
+  --grain-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 9 -4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+/* ------------------------------------------------------------------ daylight */
+:root[data-skin="daylight"] {
+  color-scheme: light;
+  --color-paper: oklch(96.4% 0.011 88); --color-paper-2: oklch(99.4% 0.005 88); --color-paper-3: oklch(96.5% 0.02 160);
+  --color-paper-4: oklch(93% 0.036 160);
+  --color-ink: oklch(21% 0.025 170); --color-ink-2: oklch(31% 0.02 170); --color-muted: oklch(45% 0.024 165); --color-faint: oklch(52% 0.02 165);
+  --color-rule: oklch(86.5% 0.022 140); --color-rule-2: oklch(91% 0.016 140); --color-rule-strong: oklch(78% 0.03 145);
+  --color-accent: oklch(50% 0.13 160); --color-accent-ink: oklch(99% 0.006 160); --color-accent-soft: oklch(88% 0.08 160);
+  --color-accent-deep: oklch(42% 0.11 162);
+  --color-accent-glow: oklch(50% 0.13 160 / 0.3); --color-focus: oklch(45% 0.14 160);
+  --color-well: oklch(91% 0.02 150);
+  --metal-hi: oklch(99.5% 0.005 88); --metal-lo: oklch(89% 0.014 150); --metal-grip: oklch(80% 0.02 150);
+  --glint: oklch(100% 0.005 88);
+  --edge-light: inset 0 1px 0 var(--glint);
+  --edge-lit: inset 0 1px 0 oklch(100% 0.005 160 / 0.4);
+  --shadow-part: 0 1px 1px oklch(30% 0.03 165 / 0.12), 0 6px 12px -8px oklch(36% 0.06 165 / 0.4);
+  --shadow-panel: 0 1px 2px oklch(30% 0.03 165 / 0.08), 0 24px 48px -24px oklch(40% 0.08 165 / 0.35);
+  --shadow-well: inset 0 1px 2px oklch(30% 0.03 165 / 0.18), inset 0 0 0 1px oklch(30% 0.03 165 / 0.08);
+  --scrim: oklch(25% 0.02 170 / 0.45);
+
+  --state-mute: oklch(52% 0.15 250); --state-mute-ink: oklch(99% 0.005 250);
+  --state-solo: oklch(82% 0.15 92); --state-solo-ink: oklch(22% 0.04 92);
+  --state-pfl: oklch(68% 0.13 165); --state-pfl-ink: oklch(16% 0.03 165);
+  --state-cut: oklch(58% 0.18 28); --state-cut-ink: oklch(99% 0.005 28);
+  --state-dim: oklch(78% 0.13 75); --state-dim-ink: oklch(22% 0.03 75);
+  --state-mono: oklch(52% 0.14 295); --state-mono-ink: oklch(99% 0.005 295);
+  --state-talk: oklch(70% 0.15 150); --state-talk-ink: oklch(16% 0.03 150);
+  --state-link: oklch(52% 0.12 240);
+  --color-ok: oklch(55% 0.14 150); --color-warn: oklch(60% 0.13 65); --color-error: oklch(53% 0.18 27);
+  --color-error-ink: oklch(40% 0.14 27); --color-error-bg: oklch(94% 0.03 27); --color-error-rule: oklch(84% 0.06 27);
+  --color-warn-bg: oklch(95% 0.035 80); --color-warn-rule: oklch(85% 0.07 80); --color-warn-ink: oklch(40% 0.08 65);
+  --color-info-bg: oklch(95% 0.02 250); --color-info-rule: oklch(85% 0.04 250); --color-info-ink: oklch(38% 0.08 250);
+
+  --meter-low: oklch(60% 0.14 155); --meter-mid: oklch(66% 0.16 145); --meter-high: oklch(76% 0.16 95);
+  --meter-hot: oklch(68% 0.16 60); --meter-clip: oklch(56% 0.21 28); --meter-peak: oklch(25% 0.01 260 / 0.7);
+
+  --fader-fill: none;
+  --fader-cap: linear-gradient(oklch(99.5% 0.005 88), oklch(93% 0.012 150) 45%, oklch(88% 0.016 150) 55%, oklch(95% 0.01 150));
+  --fader-cap-active: linear-gradient(oklch(97% 0.008 150), oklch(90% 0.014 150) 45%, oklch(85% 0.018 150) 55%, oklch(92% 0.012 150));
+  --fader-line: var(--color-accent); --fader-line-glow: none;
+  /* Dose: moulded controls, lifted white surfaces, Schibsted Grotesk heads over Instrument Sans */
+  --font-display: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: "JetBrains Mono", ui-monospace, monospace; --font-measure: var(--font-body); --weight-measure: 500;
+  --radius-card: 14px; --radius-part: 6px; --radius-control: 10px; --radius-pill: 999px;
+  --display-weight: 700; --tracking-display: -0.03em;
+  --strip-w: 96px;
+}
+@media (max-width: 900px) { :root[data-skin="daylight"] { --strip-w: 82px; } }

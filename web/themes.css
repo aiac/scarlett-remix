@@ -1,0 +1,93 @@
+/* Hallmark · shape: app screen · genre: atmospheric · themes: graphite = Rim (deal 1/3, seed graphite-neutral-grey-hardware-d5b7·5767ff24·2026-11-27·r0, neutral-grey colourway) · midnight = Ribbon two-in-the-morning (kept) · redline = Darkroom red (deal 2/3, seed redline-recording-studio-console-083e·5767ff24·2026-11-27·r0) · daylight = Dose white (deal 3/3, seed daylight-light-mixer-control-a4af·5767ff24·2026-11-27·r0) · redesign: restyle · scope: app
+ * signature: the channel strip and its fader, cut differently by each material: square hairline instrument, machined part, darkroom print, moulded plastic */
+/* Hallmark · pre-emit critique: P4 H3 E4 S4 R4 V4 · weakest: H, an app screen has no hero; the strip carries the identity in all four materials */
+/* Hallmark · waive 37 · tokens.css declares four themes, each setting at most two families plus one mono, and a browser loads only the active theme's faces · the count is across themes, not on any one screen */
+/* Theme-scoped treatments that tokens alone cannot carry. Colour, faces, radii and shadows live in tokens.css;
+   this file only reshapes surfaces and controls per theme. Layout, markup and behaviour are shared. */
+
+/* ------------------------------------------------------------------ graphite · Rim: an instrument, square and exact */
+:root[data-skin="graphite"] h2.sec { padding-top: var(--space-sm); border-top: var(--rule-hair) solid var(--color-rule); letter-spacing: var(--tracking-display); }
+:root[data-skin="graphite"] #view-title { letter-spacing: var(--tracking-display); }
+:root[data-skin="graphite"] .card,
+:root[data-skin="graphite"] .strip { box-shadow: none; }
+:root[data-skin="graphite"] .btn.primary { box-shadow: none; }
+:root[data-skin="graphite"] .tbtn { background: var(--color-paper-3); }
+:root[data-skin="graphite"] .seg button.on { background: var(--color-paper-4); box-shadow: inset 0 -2px 0 var(--color-accent); }
+:root[data-skin="graphite"] #device-card { background: var(--color-paper-3); box-shadow: none; }
+:root[data-skin="graphite"] .lv-val { letter-spacing: -0.03em; }
+
+/* ------------------------------------------------------------------ redline · Darkroom: a print room under one red safelight */
+:root[data-skin="redline"] #view-title,
+:root[data-skin="redline"] h2.sec,
+:root[data-skin="redline"] #outputs h2,
+:root[data-skin="redline"] .about-title,
+:root[data-skin="redline"] .login-brand {
+  font-family: var(--font-display); font-weight: var(--display-weight); text-transform: uppercase;
+  letter-spacing: var(--tracking-display); line-height: 1;
+}
+:root[data-skin="redline"] #view-title { font-size: var(--text-2xl); }
+:root[data-skin="redline"] h2.sec { font-size: var(--text-xl); }
+:root[data-skin="redline"] .about-title b,
+:root[data-skin="redline"] .login-brand b { font-weight: var(--display-weight); color: var(--color-ink); }
+:root[data-skin="redline"] .btn,
+:root[data-skin="redline"] .tbtn,
+:root[data-skin="redline"] .seg button,
+:root[data-skin="redline"] .chip {
+  font-family: var(--font-display); font-weight: 400; font-size: var(--text-md); letter-spacing: 0;
+}
+:root[data-skin="redline"] .btn.primary { box-shadow: none; }
+:root[data-skin="redline"] .lv-val { font-weight: 200; font-size: var(--text-3xl); }
+:root[data-skin="redline"] .strip .val { font-size: var(--text-sm); }
+:root[data-skin="redline"] .seg button.on { background: var(--color-paper-4); box-shadow: inset 0 -2px 0 var(--color-accent); }
+:root[data-skin="redline"] .card,
+:root[data-skin="redline"] .strip,
+:root[data-skin="redline"] #device-card { box-shadow: none; }
+/* grain on the wells only, behind their content, inside the texture budget */
+:root[data-skin="redline"] .card { position: relative; isolation: isolate; }
+:root[data-skin="redline"] .card::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image: var(--grain-img); background-size: 200px 200px; opacity: var(--grain);
+}
+
+/* ------------------------------------------------------------------ daylight · Dose: moulded plastic on warm paper */
+:root[data-skin="daylight"] #view-title,
+:root[data-skin="daylight"] h2.sec,
+:root[data-skin="daylight"] .about-title,
+:root[data-skin="daylight"] .login-brand {
+  font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--tracking-display);
+}
+:root[data-skin="daylight"] .about-title b,
+:root[data-skin="daylight"] .login-brand b { font-weight: var(--display-weight); }
+:root[data-skin="daylight"] .card { box-shadow: var(--shadow-panel); border-color: var(--color-rule-2); }
+:root[data-skin="daylight"] .strip { box-shadow: var(--shadow-part); }
+/* moulded controls: a glint on top, a rim below, they sink when pressed */
+:root[data-skin="daylight"] .btn,
+:root[data-skin="daylight"] .tbtn {
+  min-height: 40px; border-color: var(--color-rule-strong);
+  background: linear-gradient(var(--color-paper-2), var(--color-paper-3));
+  box-shadow: inset 0 1px 0 var(--glint), 0 2px 0 var(--color-rule-strong);
+  transition: transform var(--dur-micro) var(--ease-out);
+}
+:root[data-skin="daylight"] .btn:active,
+:root[data-skin="daylight"] .tbtn:active { transform: translateY(2px); box-shadow: inset 0 1px 0 var(--glint); }
+:root[data-skin="daylight"] .btn.primary {
+  background: linear-gradient(var(--color-accent), var(--color-accent-deep)); border-color: var(--color-accent-deep);
+  color: var(--color-accent-ink); box-shadow: var(--edge-lit), 0 2px 0 var(--color-accent-deep);
+}
+:root[data-skin="daylight"] .btn.ghost { background: none; border-color: transparent; box-shadow: none; }
+:root[data-skin="daylight"] .btn.ghost:active { transform: none; }
+/* choices are plastic keys, mint when chosen */
+:root[data-skin="daylight"] .seg { background: var(--color-well); }
+:root[data-skin="daylight"] .seg button.on {
+  background: var(--color-accent-soft); color: var(--color-ink);
+  box-shadow: inset 0 1px 0 var(--glint), 0 1px 0 var(--color-rule-strong);
+}
+:root[data-skin="daylight"] #nav button.on { background: var(--color-accent-soft); border-color: var(--color-rule-strong); box-shadow: inset 0 1px 0 var(--glint); }
+:root[data-skin="daylight"] #device-card { background: var(--color-paper-2); box-shadow: var(--shadow-part); }
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-skin="daylight"] .btn,
+  :root[data-skin="daylight"] .tbtn { transition: none; }
+  :root[data-skin="daylight"] .btn:active,
+  :root[data-skin="daylight"] .tbtn:active { transform: none; }
+}

@@ -1,0 +1,27 @@
+# runtime data (settings, presets, MQTT password, logs)
+/state*.json
+/state*.json.tmp
+/server.log
+/auth.json*
+/scarlett.ico
+
+# local-only material (vendor manuals, design backups, notes)
+_local/
+TODO.md
+.hallmark/
+docs/RESEARCH*.md
+
+# AI assistant files
+CLAUDE.md
+.claude/
+AGENTS.md
+.cursor/
+.aider*
+
+# python / build
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec.bak
+.venv*/

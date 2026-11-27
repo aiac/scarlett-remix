@@ -1,0 +1,10 @@
+{
+  "domain": "scarlett_remix",
+  "name": "Scarlett ReMix (Scarlett 18i20)",
+  "version": "1.0.0",
+  "config_flow": true,
+  "documentation": "https://github.com/aiac/scarlett-remix",
+  "iot_class": "local_push",
+  "codeowners": [],
+  "requirements": []
+}

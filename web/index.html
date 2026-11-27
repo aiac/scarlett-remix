@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1d1f22">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Scarlett ReMix</title>
+<meta name="description" content="Mixer, routing and monitor control for the Focusrite Scarlett 1st Gen (18i20, 18i8, 18i6, 8i6, 6i6), from any browser on your network.">
+<script>try { document.documentElement.dataset.skin = localStorage.getItem("sc.skin") || "graphite"; } catch (e) { /* default theme */ }</script>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="themes.css">
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <div id="device-card">
+      <div class="dc-model">Scarlett</div>
+      <div class="dc-name"></div>
+      <div class="dc-gen">1st Gen</div>
+      <div class="dc-rate"><span id="dc-rate"></span> <i id="dc-dot" class="dot"></i></div>
+    </div>
+    <nav id="nav">
+      <button data-view="mixer"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3v18M12 3v18M18 3v18"/><rect x="3.5" y="13" width="5" height="3" rx="1"/><rect x="9.5" y="6" width="5" height="3" rx="1"/><rect x="15.5" y="10" width="5" height="3" rx="1"/></svg><span>Mixer</span></button>
+      <button data-view="routing"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H15a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h6.5"/></svg><span>Routing</span></button>
+      <button data-view="inputs"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg><span>Inputs</span></button>
+      <button data-view="meters"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 20V12M9.5 20V6M14 20V9M18.5 20V4"/></svg><span>Metering</span></button>
+      <button data-view="watcher"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h2l2-6 3 12 3-9 2 5 2-2h4"/></svg><span>Watcher</span></button>
+      <button data-view="presets"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 13h7M9 17h7M9 9h3"/></svg><span>Presets</span></button>
+      <button data-view="about" class="nav-about"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>About</span></button>
+      <button data-view="settings"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><span>Settings</span></button>
+    </nav>
+    <div id="preset-badge" title="Current preset"></div>
+    <div id="side-foot">
+      <a id="side-addr" title="Open this address on a phone or tablet"></a>
+      <a class="byline" href="https://github.com/aiac/scarlett-remix" target="_blank" rel="noopener">Scarlett ReMix<br>by AIAC</a>
+    </div>
+  </aside>
+
+  <main id="main">
+    <header id="topbar">
+      <h1 id="view-title">Mixer</h1>
+      <button id="preset-chip" class="chip presetchip" data-act="preset-quick" title="Presets"></button>
+      <button id="theme-chip" class="chip presetchip themechip" data-act="theme-quick" title="Theme"></button>
+      <div id="top-extra"></div>
+    </header>
+    <div id="banner" hidden></div>
+    <section id="view"></section>
+  </main>
+
+  <aside id="outputs">
+    <h2>Outputs</h2>
+    <div class="op-sub" id="op-sub">Main outputs</div>
+    <div class="seg" id="op-mainalt">
+      
+    </div>
+    <div class="seg" id="op-hwsw" title="What controls the monitor output volume">
+      <button data-mon="hw">Knob</button><button data-mon="sw">Software</button>
+    </div>
+    <div class="op-meter" id="op-meter"></div>
+    <div class="op-level" id="op-level"></div>
+    <div class="op-buttons">
+      <button class="tbtn vol" data-mon="vol" id="op-vol">Vol</button>
+      <button class="tbtn talk" data-mon="talk">Talk</button>
+      <button class="tbtn mono" data-mon="mono">Mono</button>
+      <button class="tbtn mute lr" data-mon="l_mute" title="Mute the left monitor outputs">L Mute</button>
+      <button class="tbtn mute lr" data-mon="r_mute" title="Mute the right monitor outputs">R Mute</button>
+      <button class="tbtn mute" data-mon="mute">Mute</button>
+      <button class="tbtn dim" data-mon="dim">Dim</button>
+    </div>
+  </aside>
+</div>
+
+<div id="login" hidden>
+  <form class="login-card" autocomplete="on">
+    <div class="login-brand">Scarlett <b>ReMix</b></div>
+    <p class="muted">This panel is protected. Enter the password set in Settings → Security.</p>
+    <input class="txt" type="password" name="password" autocomplete="current-password" placeholder="Password" required>
+    <p class="errtxt" id="login-err" hidden></p>
+    <button class="btn primary" type="submit">Log in</button>
+  </form>
+</div>
+<div id="modal" hidden><div class="modal-card" role="dialog" aria-modal="true"></div></div>
+<div id="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

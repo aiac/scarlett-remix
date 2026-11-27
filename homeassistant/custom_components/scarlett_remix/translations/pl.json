@@ -1,0 +1,22 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Scarlett ReMix",
+        "description": "Adres komputera, na którym działa Scarlett ReMix (panel webowy).",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "password": "Hasło panelu (jeśli ustawione)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Nie można połączyć się z Scarlett ReMix pod tym adresem.",
+      "invalid_auth": "Nieprawidłowe hasło panelu."
+    },
+    "abort": {
+      "already_configured": "Ten serwer Scarlett ReMix jest już skonfigurowany."
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Scarlett ReMix",
+        "description": "Address of the computer running Scarlett ReMix (the web panel).",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "password": "Panel password (if set)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect to Scarlett ReMix at this address.",
+      "invalid_auth": "Wrong panel password."
+    },
+    "abort": {
+      "already_configured": "This Scarlett ReMix server is already configured."
+    }
+  }
+}
