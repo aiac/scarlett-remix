@@ -387,6 +387,10 @@ class Engine:
                     cfg["prefs"][f] = int(clamp(int(c["value"]), 0, 60))
                 elif f in ("auto_sw", "osd"):
                     cfg["prefs"][f] = bool(c["value"])
+                elif f == "osd_pos":
+                    if c["value"] not in ("bottom", "top", "left", "right"):
+                        raise ValueError("unknown position")
+                    cfg["prefs"][f] = c["value"]
                 elif f == "hw_monitor_exp":
                     cfg["prefs"][f] = bool(c["value"]) and not M.HW_MONITOR
                     if not cfg["prefs"][f]:

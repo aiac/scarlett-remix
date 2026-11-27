@@ -804,7 +804,7 @@ function viewAbout(v) {
     ["Presets", "Open and save dialogs", "One tap from any screen, saved with their theme"],
     ["Backup", "Preset files", "Every setting, preset and binding in one file"],
     ["Knob vs software level", "A switch", "A seamless hand-over, the knob shown live, automatic takeover"],
-    ["On-screen volume", "—", "An overlay on this computer's screen when the level changes"],
+    ["On-screen volume", "—", "An overlay on this computer's screen when the level changes, at any edge"],
     ["Speaker switching", "Main / Alt", "Any number of speaker sets, any output pairs"],
     ["Keyboard", "—", "Learn any key or combination with Ctrl, Alt, Shift or Win"],
     ["MIDI", "—", "MIDI learn for every fader and button: absolute, relative and toggle"],
@@ -1185,6 +1185,8 @@ function viewSettings(v) {
       <div class="v">${ANALOG_PAIRS().map((p) => `<label class="check"><input type="checkbox" data-ctlpair="${p}" ${mon.controlled[2 * p] ? "checked" : ""}>${OUT_PAIR_NAMES[p]}${OUT_PAIR_SUB[p] ? ` <span class="muted">(${OUT_PAIR_SUB[p]})</span>` : ""}</label>`).join("")}</div></div>
     <div class="set-row"><div class="k">On-screen volume<small>Shows the monitor level on this computer's screen whenever it changes (knob, software, Mute, Dim), like Windows does for its own volume.</small></div>
       <div class="v"><label class="toggle"><input type="checkbox" id="osd" ${cfg.prefs.osd !== false ? "checked" : ""}><span></span></label></div></div>
+    <div class="set-row" ${cfg.prefs.osd !== false ? "" : "hidden"}><div class="k">On-screen volume position<small>A horizontal bar at the bottom or top of the screen, or a vertical one at the left or right edge. Changing it shows the bar there once.</small></div>
+      <div class="v"><div class="seg">${[["bottom", "Bottom"], ["top", "Top"], ["left", "Left"], ["right", "Right"]].map(([v, t]) => `<button data-osdpos="${v}" class="${(cfg.prefs.osd_pos || "bottom") === v ? "on" : ""}">${t}</button>`).join("")}</div></div></div>
     <div class="set-row" ${hwMonitor() ? "" : "hidden"}><div class="k">Automatic takeover<small>When the knob has the volume, moving the panel's volume fader, a learned volume key or a MIDI control switches to software level, starting from the knob position. Off: those controls do nothing until you pick Software.</small></div>
       <div class="v"><label class="toggle"><input type="checkbox" id="autosw" ${cfg.prefs.auto_sw !== false ? "checked" : ""}><span></span></label></div></div>
     <div class="set-row" ${hwMonitor() ? "" : "hidden"}><div class="k">Monitor knob position<small>Read from the front panel. When you switch back from software control the level is first set to this value, so the knob takes over immediately.</small></div><div class="v kv">${i.knob_db != null ? `${i.knob_db.toFixed(2)} dB <span class="muted">(${i.knob.join(" / ")})</span>` : "–"}</div></div>
@@ -1272,6 +1274,7 @@ function viewSettings(v) {
   $("#cliphold").onchange = (e) => cmd({ op: "prefs", field: "clip_hold", value: +e.target.value });
   $("#autosw").onchange = (e) => cmd({ op: "prefs", field: "auto_sw", value: e.target.checked });
   $("#osd").onchange = (e) => cmd({ op: "prefs", field: "osd", value: e.target.checked });
+  document.querySelectorAll("[data-osdpos]").forEach((b) => b.onclick = () => cmd({ op: "prefs", field: "osd_pos", value: b.dataset.osdpos }));
   const hwx = $("#hwmonexp");
   if (hwx) hwx.onchange = (e) => cmd({ op: "prefs", field: "hw_monitor_exp", value: e.target.checked });
   $("#keystep").onchange = (e) => cmd({ op: "controls", field: "step", value: +e.target.value });

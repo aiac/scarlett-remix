@@ -345,7 +345,8 @@ def start_tray(port, srv):
         top = controls_mod.db_to_pos(0)
         frac = controls_mod.db_to_pos(db) / top if db is not None and db > -127 else 0.0
         return {"db": db, "frac": frac, "mute": mon["mute"], "dim": mon["dim"],
-                "src": "Monitor knob" if mon["hw_control"] else "Software level"}
+                "src": "Monitor knob" if mon["hw_control"] else "Software level",
+                "pos": cfg["prefs"].get("osd_pos", "bottom")}
 
     import osd
     osd.Osd(osd_state, title="Scarlett").start()

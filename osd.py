@@ -64,7 +64,7 @@ LWA_ALPHA = 2
 SW_HIDE, SW_SHOWNOACTIVATE = 0, 4
 HWND_TOPMOST = W.HWND(-1)
 SWP_NOACTIVATE, SWP_SHOWWINDOW = 0x10, 0x40
-DT_LEFT, DT_RIGHT, DT_VCENTER, DT_SINGLELINE, DT_NOPREFIX = 0, 2, 4, 0x20, 0x800
+DT_LEFT, DT_CENTER, DT_RIGHT, DT_VCENTER, DT_SINGLELINE, DT_NOPREFIX = 0, 1, 2, 4, 0x20, 0x800
 SPI_GETWORKAREA = 0x30
 NULL_PEN = 8
 
@@ -100,6 +100,7 @@ class Osd(threading.Thread):
         self.state = None
         self.shown_at = 0.0
         self.alpha = 0
+        self.pos = "bottom"
         self._wndproc = WNDPROC(self._proc)
 
     # ------------------------------------------------------------ window
@@ -110,7 +111,7 @@ class Osd(threading.Thread):
         except (AttributeError, OSError):
             self.scale = 1.0
         s = self.scale
-        self.w, self.h = int(300 * s), int(62 * s)
+        self.w, self.h = self._size("bottom")
         hinst = kernel32.GetModuleHandleW(None)
         wc = WNDCLASSW()
         wc.lpfnWndProc = self._wndproc
@@ -120,8 +121,7 @@ class Osd(threading.Thread):
         self.hwnd = user32.CreateWindowExW(WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE,
                                            wc.lpszClassName, "Scarlett ReMix volume", WS_POPUP,
                                            0, 0, self.w, self.h, None, None, hinst, None)
-        r = int(14 * s)
-        user32.SetWindowRgn(self.hwnd, gdi32.CreateRoundRectRgn(0, 0, self.w + 1, self.h + 1, r, r), False)
+        self._shape()
         self.font_t = gdi32.CreateFontW(-int(13 * s), 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, "Segoe UI")
         self.font_v = gdi32.CreateFontW(-int(15 * s), 0, 0, 0, 600, 0, 0, 0, 1, 0, 0, 5, 0, "Segoe UI")
         user32.SetTimer(self.hwnd, 1, 40, None)
@@ -130,11 +130,22 @@ class Osd(threading.Thread):
             user32.TranslateMessage(C.byref(msg))
             user32.DispatchMessageW(C.byref(msg))
 
+    def _size(self, pos):
+        s = self.scale
+        return (int(84 * s), int(300 * s)) if pos in ("left", "right") else (int(300 * s), int(62 * s))
+
+    def _shape(self):
+        r = int(14 * self.scale)
+        user32.SetWindowRgn(self.hwnd, gdi32.CreateRoundRectRgn(0, 0, self.w + 1, self.h + 1, r, r), True)
+
     def _place(self):
         wa = W.RECT()
         user32.SystemParametersInfoW(SPI_GETWORKAREA, 0, C.byref(wa), 0)
-        x = wa.left + (wa.right - wa.left - self.w) // 2
-        y = wa.bottom - self.h - int(56 * self.scale)
+        edge = int(56 * self.scale) if self.pos == "bottom" else int(24 * self.scale)
+        cx = wa.left + (wa.right - wa.left - self.w) // 2
+        cy = wa.top + (wa.bottom - wa.top - self.h) // 2
+        x, y = {"top": (cx, wa.top + edge), "left": (wa.left + edge, cy),
+                "right": (wa.right - self.w - edge, cy)}.get(self.pos, (cx, wa.bottom - self.h - edge))
         user32.SetWindowPos(self.hwnd, HWND_TOPMOST, x, y, self.w, self.h, SWP_NOACTIVATE | SWP_SHOWWINDOW)
 
     def _tick(self):
@@ -148,13 +159,19 @@ class Osd(threading.Thread):
                 self.alpha = 0
                 user32.ShowWindow(self.hwnd, SW_HIDE)
             return
-        key = (None if st["db"] is None else round(st["db"], 1), st["mute"], st["dim"], st["src"])
+        pos = st.get("pos", "bottom")
+        key = (None if st["db"] is None else round(st["db"], 1), st["mute"], st["dim"], st["src"], pos)
         changed = self.last_key is not None and key != self.last_key
         self.last_key = key
         now = time.monotonic()
         if changed:
             self.state = st
             self.shown_at = now
+            if pos != self.pos:
+                self.pos = pos
+                self.w, self.h = self._size(pos)
+                self._shape()
+                self.alpha = 0
             if not self.alpha:
                 self._place()
             self.alpha = ALPHA
@@ -195,16 +212,50 @@ class Osd(threading.Thread):
 
         fill(0, 0, w, h, BG)
         gdi32.SetBkMode(mdc, 1)   # transparent
+        if self.pos in ("left", "right"):
+            self._paint_vertical(st, fill, text)
+        else:
+            self._paint_horizontal(st, fill, text)
+        gdi32.BitBlt(hdc, 0, 0, w, h, mdc, 0, 0, 0x00CC0020)   # SRCCOPY
+        gdi32.SelectObject(mdc, old_bmp)
+        gdi32.DeleteObject(bmp)
+        gdi32.DeleteDC(mdc)
+        user32.EndPaint(self.hwnd, C.byref(ps))
+
+    @staticmethod
+    def _value(st):
+        if st["mute"]:
+            return "Muted", MUTED_INK
+        if st["db"] is None or st["db"] <= -127:
+            return "−∞ dB", INK
+        return f"{st['db']:.1f} dB".replace("-", "−"), INK
+
+    def _paint_vertical(self, st, fill, text):
+        w, h, s = self.w, self.h, self.scale
+        text(self.title, self.font_t, MUTED_INK, 0, int(8 * s), w, int(28 * s), DT_CENTER)
+        val, vcol = self._value(st)
+        text(val, self.font_v, vcol, 0, int(28 * s), w, int(50 * s), DT_CENTER)
+        if st["dim"] and not st["mute"]:
+            text("Dim", self.font_t, DIM, 0, int(50 * s), w, int(68 * s), DT_CENTER)
+        elif st.get("src"):
+            sub = "Knob" if "knob" in st["src"].lower() else "Software"
+            text(sub, self.font_t, MUTED_INK, 0, int(50 * s), w, int(68 * s), DT_CENTER)
+        tw = int(6 * s)
+        tx0 = (w - tw) // 2
+        ty0, ty1 = int(80 * s), h - int(16 * s)
+        fill(tx0, ty0, tx0 + tw, ty1, TRACK, tw)
+        frac = max(0.0, min(1.0, st.get("frac") or 0.0))
+        if frac > 0:
+            y0 = ty1 - int((ty1 - ty0) * frac)
+            fill(tx0, min(y0, ty1 - tw), tx0 + tw, ty1, FILL_OFF if st["mute"] else FILL, tw)
+
+    def _paint_horizontal(self, st, fill, text):
+        w, s = self.w, self.scale
         pad = int(16 * s)
         top = int(9 * s), int(33 * s)
         label = self.title + (f" · {st['src']}" if st.get("src") else "")
         text(label, self.font_t, MUTED_INK, pad, top[0], w - pad, top[1], DT_LEFT)
-        if st["mute"]:
-            val, vcol = "Muted", MUTED_INK
-        elif st["db"] is None or st["db"] <= -127:
-            val, vcol = "−∞ dB", INK
-        else:
-            val, vcol = f"{st['db']:.1f} dB".replace("-", "−"), INK
+        val, vcol = self._value(st)
         if st["dim"] and not st["mute"]:
             val = "Dim  " + val
             vcol = DIM
@@ -215,11 +266,6 @@ class Osd(threading.Thread):
         if frac > 0:
             x1 = pad + int((w - 2 * pad) * frac)
             fill(pad, ty0, max(pad + ty1 - ty0, x1), ty1, FILL_OFF if st["mute"] else FILL, int(6 * s))
-        gdi32.BitBlt(hdc, 0, 0, w, h, mdc, 0, 0, 0x00CC0020)   # SRCCOPY
-        gdi32.SelectObject(mdc, old_bmp)
-        gdi32.DeleteObject(bmp)
-        gdi32.DeleteDC(mdc)
-        user32.EndPaint(self.hwnd, C.byref(ps))
 
     def _proc(self, hwnd, msg, wp, lp):
         if msg == WM_TIMER:

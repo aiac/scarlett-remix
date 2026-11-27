@@ -51,7 +51,7 @@ It talks to the interface **through Focusrite's own Windows driver**: no Zadig, 
 | Presets | open and save dialogs | one tap from any screen (the chip in the top bar), saved with their theme |
 | Backup | preset files | every setting, preset and binding in one file, export and import |
 | Monitor knob vs software level | a switch | a seamless hand-over both ways, the knob position shown live, automatic takeover when you touch the volume |
-| On-screen volume | — | an overlay on the computer's screen whenever the level changes, knob included |
+| On-screen volume | — | an overlay on the computer's screen whenever the level changes, knob included; a bar at the bottom or top, or a vertical one at either side |
 | Speaker switching | Main / Alt | any number of speaker sets, any output pairs |
 | Keyboard | — | learn any key or combination (Ctrl, Alt, Shift, Win) for any fader or button; keyboard volume knobs work out of the box |
 | MIDI | — | MIDI learn for every fader and button, from any device and channel; absolute, relative (encoders) and toggle controls |
