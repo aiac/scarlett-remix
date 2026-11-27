@@ -30,7 +30,7 @@ import auth as auth_mod  # noqa: E402
 engine = None
 controls = None
 auth = auth_mod.Auth()
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 CONTROL_OPS = {"learn", "learn_cancel", "binding_delete", "binding_mode", "controls"}
 WATCHER_OPS = {"watcher", "watcher_sources", "watcher_on", "watcher_off", "watcher_test", "watcher_devices", "ha",
                "backup_restore"}
