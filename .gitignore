@@ -4,6 +4,7 @@
 /server.log
 /auth.json*
 /scarlett.ico
+/scarlett-paused.ico
 
 # local-only material (vendor manuals, design backups, notes, video masters)
 /*.mp4
