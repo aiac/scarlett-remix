@@ -6,8 +6,6 @@
 
 > **Testers wanted: Scarlett 6i6, 8i6, 18i6 and 18i8 (1st Gen).** Scarlett ReMix is built and tested on the 18i20. The other 1st-gen models are supported from the Linux driver's map of them, but nobody has tried them yet. If you own one, please run it and [open an issue](https://github.com/aiac/scarlett-remix/issues) saying what works: routing, mixer, levels, meters, Dim and Mute, and the experimental front-panel option (see [Supported interfaces](#supported-interfaces)).
 
-A modern control panel for the **Focusrite Scarlett 1st Gen** (18i20, plus 18i8, 18i6, 8i6 and 6i6 awaiting testers) on Windows — the mixer, routing and monitor section of Scarlett MixControl, rebuilt as a web app you can use from the desktop or any phone on your network.
-
 It talks to the interface **through Focusrite's own Windows driver**: no Zadig, no WinUSB, no driver swap. Audio and ASIO keep working while you mix.
 
 [![Watch the 36-second tour of Scarlett ReMix](docs/media/tour-poster.jpg)](docs/media/scarlett-remix-tour.mp4)
