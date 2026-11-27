@@ -8,6 +8,10 @@ A modern control panel for the **Focusrite Scarlett 1st Gen** (18i20, plus 18i8,
 
 It talks to the interface **through Focusrite's own Windows driver**: no Zadig, no WinUSB, no driver swap. Audio and ASIO keep working while you mix.
 
+[![Watch the 36-second tour of Scarlett ReMix](docs/media/tour-poster.jpg)](docs/media/scarlett-remix-tour.mp4)
+
+*A 36-second tour, with sound: [watch the video](docs/media/scarlett-remix-tour.mp4).*
+
 ![Mixer on the desktop](docs/screenshots/desktop-mixer.png)
 
 ![On a phone: mixer, routing and the audio watcher](docs/screenshots/phone.png)

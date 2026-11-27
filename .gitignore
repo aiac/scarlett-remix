@@ -5,7 +5,8 @@
 /auth.json*
 /scarlett.ico
 
-# local-only material (vendor manuals, design backups, notes)
+# local-only material (vendor manuals, design backups, notes, video masters)
+/*.mp4
 _local/
 TODO.md
 .hallmark/
