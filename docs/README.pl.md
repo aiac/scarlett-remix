@@ -11,7 +11,7 @@ start.cmd --sim      # symulator (bez sprzętu)
 python server.py --port 8018 --no-tray
 ```
 
-Ikona w zasobniku (podwójne kliknięcie otwiera panel) ma menu: *Open control panel*, *Copy phone address*, *Turn <para> ON/OFF* (gdy są adresy), *Pause watcher*, **Start with Windows** (autostart przez `HKCU\...\Run`, uruchamia bez konsoli) i *Quit*. Interfejs webowy i menu ikony są po angielsku.
+Ikona w zasobniku: podwójne kliknięcie otwiera panel, pojedyncze pauzuje watchera (ikona szarzeje i dostaje znaczek pauzy), kolejne wznawia; gdy watcher jest wyłączony w ustawieniach, pojedyncze kliknięcie otwiera panel. Menu pod prawym przyciskiem: *Open control panel*, *Copy phone address*, *Turn <para> ON/OFF* (gdy są adresy), *Pause watcher*, **Start with Windows** (autostart przez `HKCU\...\Run`, uruchamia bez konsoli) i *Quit*. Interfejs webowy i menu ikony są po angielsku.
 
 Serwer wypisuje adresy, np. `http://192.168.1.100:8018/`. Otwórz taki adres na telefonie albo tablecie i dodaj stronę do ekranu głównego. Przy pierwszym uruchomieniu Windows zapyta o zaporę: zezwól Pythonowi na dostęp w **sieci prywatnej**.
 

@@ -5,6 +5,7 @@ import os
 import struct
 import sys
 import threading
+import time
 import winreg
 
 user32 = C.WinDLL("user32", use_last_error=True)
@@ -29,9 +30,13 @@ user32.LoadImageW.restype = W.HANDLE
 user32.AppendMenuW.argtypes = [W.HMENU, W.UINT, C.c_size_t, W.LPCWSTR]
 user32.TrackPopupMenu.argtypes = [W.HMENU, W.UINT, C.c_int, C.c_int, C.c_int, W.HWND, C.c_void_p]
 user32.PostMessageW.argtypes = [W.HWND, W.UINT, W.WPARAM, W.LPARAM]
+user32.SetTimer.argtypes = [W.HWND, C.c_size_t, W.UINT, C.c_void_p]
+user32.SetTimer.restype = C.c_size_t
+user32.KillTimer.argtypes = [W.HWND, C.c_size_t]
 kernel32.GetModuleHandleW.restype = W.HMODULE
 
-WM_DESTROY, WM_CLOSE, WM_COMMAND, WM_APP = 0x0002, 0x0010, 0x0111, 0x8000
+WM_DESTROY, WM_CLOSE, WM_COMMAND, WM_APP, WM_TIMER = 0x0002, 0x0010, 0x0111, 0x8000, 0x0113
+CLICK_TIMER, STATE_TIMER = 1, 2
 WM_LBUTTONDBLCLK, WM_RBUTTONUP, WM_LBUTTONUP = 0x0203, 0x0205, 0x0202
 WM_KEYDOWN, WM_KEYUP, WM_SYSKEYDOWN, WM_SYSKEYUP = 0x100, 0x101, 0x104, 0x105
 NIM_ADD, NIM_MODIFY, NIM_DELETE = 0, 1, 2
@@ -67,22 +72,40 @@ shell32.Shell_NotifyIconW.argtypes = [W.DWORD, C.POINTER(NOTIFYICONDATAW)]
 
 
 # ------------------------------------------------------------------ icon
-def make_icon(path):
-    """32x32 icon: three fader lines with caps (same motif as web/icon.svg)."""
+def make_icon(path, paused=False):
+    """32x32 icon: three fader lines with caps (same motif as web/icon.svg).
+    paused: faders greyed out and an amber pause badge in the corner (the audio watcher is paused)."""
     n = 32
     px = [[(0, 0, 0, 0)] * n for _ in range(n)]
     bg, fg, red = (0x15, 0x12, 0x10, 255), (0xF3, 0xED, 0xE8, 255), (0x4D, 0x48, 0xE5, 255)  # BGRA
+    if paused:
+        fg, red = (0x80, 0x7C, 0x78, 255), (0x80, 0x7C, 0x78, 255)
     for y in range(n):
         for x in range(n):
             cx, cy = min(x, n - 1 - x), min(y, n - 1 - y)
             if not (cx < 6 and cy < 6 and (6 - cx) ** 2 + (6 - cy) ** 2 > 36):
                 px[y][x] = bg
-    for x0, (y0, col) in zip((8, 15, 22), ((17, red), (9, fg), (13, fg))):
+    caps = ((17, red), (9, fg), (6 if paused else 13, fg))     # paused: the badge covers the third cap's spot
+    for x0, (y0, col) in zip((8, 15, 22), caps):
         for y in range(6, 26):
             px[y][x0 + 1] = fg
         for y in range(y0, y0 + 4):
             for x in range(x0 - 2, x0 + 5):
                 px[y][x] = col
+    if paused:
+        amber = (0x2C, 0xA6, 0xF5, 255)
+        for y in range(14, n):
+            for x in range(14, n):
+                px[y][x] = bg
+        for y in range(16, n):
+            for x in range(16, n):
+                corner = (x in (16, n - 1)) and (y in (16, n - 1))
+                if not corner:
+                    px[y][x] = amber
+        for x0 in (19, 25):
+            for y in range(19, 29):
+                for x in range(x0, x0 + 4):
+                    px[y][x] = bg
     xor = b"".join(bytes(px[y][x]) for y in reversed(range(n)) for x in range(n))
     andmask = b"\x00" * (4 * n)
     bih = struct.pack("<IiiHHIIiiII", 40, n, n * 2, 1, 32, 0, len(xor) + len(andmask), 0, 0, 0, 0)
@@ -141,10 +164,18 @@ def migrate_autostart():
 class Tray(threading.Thread):
     """menu: list of (label, callback) | None (separator) | callable returning such a list."""
 
-    def __init__(self, tooltip, icon_path, on_open, menu, on_key=None, on_key_up=None):
+    def __init__(self, tooltip, icon_path, on_open, menu, on_key=None, on_key_up=None,
+                 on_click=None, click_toggles=None, status=None, paused_icon_path=None):
+        """on_click: single left click, called only while click_toggles() is true (otherwise a single click
+        opens the panel). status() -> paused (bool) is polled to swap the icon."""
         super().__init__(daemon=True)
         self.tooltip, self.icon_path, self.on_open, self.menu, self.on_key = tooltip, icon_path, on_open, menu, on_key
         self.on_key_up = on_key_up
+        self.on_click, self.click_toggles, self.status = on_click, click_toggles, status
+        self.paused_icon_path = paused_icon_path
+        self.paused = False
+        self.skip_up = False
+        self.opened_at = 0.0
         self.hwnd = None
         self.suppressed = set()
         self._wndproc = WNDPROC(self._proc)
@@ -190,12 +221,49 @@ class Tray(threading.Thread):
         if cmd and actions.get(cmd):
             threading.Thread(target=actions[cmd], daemon=True).start()
 
+    def _open(self):
+        self.opened_at = time.monotonic()
+        threading.Thread(target=self.on_open, daemon=True).start()
+
+    def _toggles(self):
+        try:
+            return bool(self.on_click and self.click_toggles and self.click_toggles())
+        except Exception:
+            return False
+
+    def _update_state(self):
+        try:
+            paused = bool(self.status())
+        except Exception:
+            return
+        if paused != self.paused:
+            self.paused = paused
+            self.hicon = self.hicon_paused if paused and self.hicon_paused else self.hicon_normal
+            shell32.Shell_NotifyIconW(NIM_MODIFY, C.byref(self._nid()))
+
     def _proc(self, hwnd, msg, wp, lp):
         if msg == WM_TRAY:
-            if lp == WM_LBUTTONDBLCLK:
-                threading.Thread(target=self.on_open, daemon=True).start()
+            if lp == WM_LBUTTONUP:
+                if self.skip_up:                    # the second release of a double click
+                    self.skip_up = False
+                elif self._toggles():               # wait: a double click opens the panel instead
+                    user32.SetTimer(hwnd, CLICK_TIMER, user32.GetDoubleClickTime(), None)
+                elif self.on_click:                 # watcher switched off: one click opens the panel
+                    self._open()
+            elif lp == WM_LBUTTONDBLCLK:
+                user32.KillTimer(hwnd, CLICK_TIMER)
+                self.skip_up = True
+                if time.monotonic() - self.opened_at > user32.GetDoubleClickTime() / 1000 + 0.2:
+                    self._open()
             elif lp == WM_RBUTTONUP:
                 self._show_menu()
+            return 0
+        if msg == WM_TIMER:
+            if wp == CLICK_TIMER:
+                user32.KillTimer(hwnd, CLICK_TIMER)
+                threading.Thread(target=self._click, daemon=True).start()
+            elif wp == STATE_TIMER:
+                self._update_state()
             return 0
         if msg == self.taskbar_created:
             shell32.Shell_NotifyIconW(NIM_ADD, C.byref(self._nid()))
@@ -208,6 +276,14 @@ class Tray(threading.Thread):
             user32.PostQuitMessage(0)
             return 0
         return user32.DefWindowProcW(hwnd, msg, wp, lp)
+
+    def _click(self):
+        try:
+            self.on_click()
+        except Exception as e:
+            print("tray click:", e)
+        if self.hwnd:                              # show the new icon right away
+            user32.PostMessageW(self.hwnd, WM_TIMER, STATE_TIMER, 0)
 
     def _hook(self, code, wp, lp):
         if code == 0 and self.on_key:
@@ -240,8 +316,13 @@ class Tray(threading.Thread):
         user32.RegisterClassW(C.byref(wc))
         self.taskbar_created = user32.RegisterWindowMessageW("TaskbarCreated")
         self.hwnd = user32.CreateWindowExW(0, wc.lpszClassName, "Scarlett ReMix", 0, 0, 0, 0, 0, None, None, hinst, None)
-        self.hicon = user32.LoadImageW(None, self.icon_path, 1, 0, 0, 0x10 | 0x40)  # IMAGE_ICON, LOADFROMFILE|DEFAULTSIZE
+        self.hicon = self.hicon_normal = user32.LoadImageW(None, self.icon_path, 1, 0, 0, 0x10 | 0x40)  # IMAGE_ICON, LOADFROMFILE|DEFAULTSIZE
+        self.hicon_paused = (user32.LoadImageW(None, self.paused_icon_path, 1, 0, 0, 0x10 | 0x40)
+                             if self.paused_icon_path else None)
         shell32.Shell_NotifyIconW(NIM_ADD, C.byref(self._nid()))
+        if self.status:
+            self._update_state()
+            user32.SetTimer(self.hwnd, STATE_TIMER, 400, None)
         hook = user32.SetWindowsHookExW(13, self._hookproc, hinst, 0) if self.on_key else None  # WH_KEYBOARD_LL
         self.ready.set()
         msg = W.MSG()

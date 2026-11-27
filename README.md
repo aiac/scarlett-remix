@@ -86,7 +86,7 @@ To try the interface for a model you do not have: `python server.py --sim --mode
 
 ## Install
 
-**Download** `ScarlettReMix.exe` from the Releases page and run it. It sits in the system tray; double-click the icon to open the panel. Settings live in `%APPDATA%\ScarlettReMix` (put an empty file named `portable` next to the exe to keep them beside it instead).
+**Download** `ScarlettReMix.exe` from the Releases page and run it. It sits in the system tray: double-click the icon to open the panel, click it once to pause the audio watcher (the icon greys out and shows a pause badge) and once more to resume. With the watcher switched off in Settings, a single click opens the panel. Settings live in `%APPDATA%\ScarlettReMix` (put an empty file named `portable` next to the exe to keep them beside it instead).
 
 **From source** (Python 3.10 or newer, standard library only):
 

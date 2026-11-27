@@ -293,6 +293,11 @@ def start_tray(port, srv):
     icon = paths.data("scarlett.ico")
     if not os.path.exists(icon):
         tray.make_icon(icon)
+    icon_paused = paths.data("scarlett-paused.ico")
+    try:
+        tray.make_icon(icon_paused, paused=True)
+    except OSError:
+        icon_paused = None
     local = f"http://localhost:{port}/"
     tray.migrate_autostart()
 
@@ -329,8 +334,19 @@ def start_tray(port, srv):
                 ("Start with Windows", toggle_autostart, tray.autostart_enabled()),
                 None, ("Quit", quit_app)]
 
+    def watcher_on():
+        return bool(engine.cfg["watcher"].get("active", True))
+
+    def toggle_pause():
+        w = engine.cfg["watcher"]
+        watcher.set_paused(w["enabled"])
+
+    def tray_status():
+        return watcher_on() and not engine.cfg["watcher"]["enabled"]
+
     t = tray.Tray("Scarlett ReMix", icon, lambda: webbrowser.open(local), menu, on_key=controls.on_key,
-                  on_key_up=controls.on_key_up)
+                  on_key_up=controls.on_key_up, on_click=toggle_pause, click_toggles=watcher_on,
+                  status=tray_status, paused_icon_path=icon_paused)
     t.start()
 
     def osd_state():
@@ -359,7 +375,7 @@ def start_tray(port, srv):
             tip = "Scarlett ReMix · " + ("not connected" if not i.get("connected") else
                                          ("knob" if mon["hw_control"] else f"level {mon['level']:.1f} dB")
                                          + (" · MUTE" if mon["mute"] else "") + (" · DIM" if mon["dim"] else "")
-                                         + ("" if engine.cfg["watcher"]["enabled"] else " · watcher paused"))
+                                         + (" · watcher paused" if tray_status() else ""))
             if tip != last:
                 t.set_tooltip(tip)
                 last = tip
