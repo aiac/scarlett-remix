@@ -8,9 +8,9 @@
 
 It talks to the interface **through Focusrite's own Windows driver**: no Zadig, no WinUSB, no driver swap. Audio and ASIO keep working while you mix.
 
-[![Watch the 36-second tour of Scarlett ReMix](docs/media/tour-poster.jpg)](docs/media/scarlett-remix-tour.mp4)
+[![Watch the 36-second tour of Scarlett ReMix](docs/media/tour-poster.jpg)](https://aiac.github.io/scarlett-remix/media/scarlett-remix-tour.mp4)
 
-*A 36-second tour, with sound: [watch the video](docs/media/scarlett-remix-tour.mp4).*
+*A 36-second tour, with sound: [watch the video](https://aiac.github.io/scarlett-remix/media/scarlett-remix-tour.mp4).*
 
 ![Mixer on the desktop](docs/screenshots/desktop-mixer.png)
 
@@ -144,7 +144,6 @@ The result is `dist\ScarlettReMix.exe`.
 ## Thanks
 
 - **Tobias Hoffmann** and **Robin Gareus** reverse-engineered the 1st-gen Scarlett protocol in 2013 for the Linux ALSA driver ([`mixer_scarlett.c`](https://github.com/torvalds/linux/blob/master/sound/usb/mixer_scarlett.c)), and **Chris J Arges** extended it to the whole range. Their register map is the one this app follows.
-- Visual system: [Hallmark](https://github.com/Nutlope/hallmark), Ribbon theme (the Midnight colourway); fonts Instrument Sans, Figtree and JetBrains Mono (SIL OFL)
 
 ## License
 
