@@ -33,9 +33,12 @@ user32.PostMessageW.argtypes = [W.HWND, W.UINT, W.WPARAM, W.LPARAM]
 user32.SetTimer.argtypes = [W.HWND, C.c_size_t, W.UINT, C.c_void_p]
 user32.SetTimer.restype = C.c_size_t
 user32.KillTimer.argtypes = [W.HWND, C.c_size_t]
+user32.ShutdownBlockReasonCreate.argtypes = [W.HWND, W.LPCWSTR]
+user32.ShutdownBlockReasonDestroy.argtypes = [W.HWND]
 kernel32.GetModuleHandleW.restype = W.HMODULE
 
 WM_DESTROY, WM_CLOSE, WM_COMMAND, WM_APP, WM_TIMER = 0x0002, 0x0010, 0x0111, 0x8000, 0x0113
+WM_QUERYENDSESSION, WM_ENDSESSION, WM_POWERBROADCAST, PBT_APMSUSPEND = 0x0011, 0x0016, 0x0218, 0x0004
 CLICK_TIMER, STATE_TIMER = 1, 2
 WM_LBUTTONDBLCLK, WM_RBUTTONUP, WM_LBUTTONUP = 0x0203, 0x0205, 0x0202
 WM_KEYDOWN, WM_KEYUP, WM_SYSKEYDOWN, WM_SYSKEYUP = 0x100, 0x101, 0x104, 0x105
@@ -165,14 +168,19 @@ class Tray(threading.Thread):
     """menu: list of (label, callback) | None (separator) | callable returning such a list."""
 
     def __init__(self, tooltip, icon_path, on_open, menu, on_key=None, on_key_up=None,
-                 on_click=None, click_toggles=None, status=None, paused_icon_path=None):
+                 on_click=None, click_toggles=None, status=None, paused_icon_path=None,
+                 on_session_end=None, on_suspend=None):
         """on_click: single left click, called only while click_toggles() is true (otherwise a single click
-        opens the panel). status() -> paused (bool) is polled to swap the icon."""
+        opens the panel). status() -> paused (bool) is polled to swap the icon.
+        on_session_end: Windows is shutting down or logging off (called before the process is ended).
+        on_suspend: the computer is going to sleep."""
         super().__init__(daemon=True)
         self.tooltip, self.icon_path, self.on_open, self.menu, self.on_key = tooltip, icon_path, on_open, menu, on_key
         self.on_key_up = on_key_up
         self.on_click, self.click_toggles, self.status = on_click, click_toggles, status
         self.paused_icon_path = paused_icon_path
+        self.on_session_end, self.on_suspend = on_session_end, on_suspend
+        self.hicon = None
         self.paused = False
         self.skip_up = False
         self.opened_at = 0.0
@@ -194,7 +202,7 @@ class Tray(threading.Thread):
 
     def set_tooltip(self, text):
         self.tooltip = text
-        if self.hwnd:
+        if self.hwnd and self.hicon:            # not before run() has added the icon
             shell32.Shell_NotifyIconW(NIM_MODIFY, C.byref(self._nid()))
 
     def stop(self):
@@ -268,6 +276,24 @@ class Tray(threading.Thread):
         if msg == self.taskbar_created:
             shell32.Shell_NotifyIconW(NIM_ADD, C.byref(self._nid()))
             return 0
+        if msg == WM_QUERYENDSESSION:
+            return 1
+        if msg == WM_ENDSESSION:
+            if wp and self.on_session_end:          # the session really ends: the process dies after we return
+                user32.ShutdownBlockReasonCreate(hwnd, "Turning the speakers off")
+                try:
+                    self.on_session_end()
+                except Exception as e:
+                    print("session end:", e)
+                user32.ShutdownBlockReasonDestroy(hwnd)
+            return 0
+        if msg == WM_POWERBROADCAST:
+            if wp == PBT_APMSUSPEND and self.on_suspend:
+                try:
+                    self.on_suspend()
+                except Exception as e:
+                    print("suspend:", e)
+            return 1
         if msg == WM_CLOSE:
             user32.DestroyWindow(hwnd)
             return 0
@@ -308,6 +334,10 @@ class Tray(threading.Thread):
         return user32.CallNextHookEx(None, code, wp, lp)
 
     def run(self):
+        try:   # be told about shutdown early, while the network is still up
+            kernel32.SetProcessShutdownParameters(0x3FF, 0)
+        except (AttributeError, OSError):
+            pass
         hinst = kernel32.GetModuleHandleW(None)
         wc = WNDCLASSW()
         wc.lpfnWndProc = self._wndproc

@@ -346,7 +346,9 @@ def start_tray(port, srv):
 
     t = tray.Tray("Scarlett ReMix", icon, lambda: webbrowser.open(local), menu, on_key=controls.on_key,
                   on_key_up=controls.on_key_up, on_click=toggle_pause, click_toggles=watcher_on,
-                  status=tray_status, paused_icon_path=icon_paused)
+                  status=tray_status, paused_icon_path=icon_paused,
+                  on_session_end=lambda: shutdown_hooks("Windows shutdown"),
+                  on_suspend=lambda: watcher.shutdown("sleep"))
     t.start()
 
     def osd_state():
@@ -452,6 +454,7 @@ def main():
             webbrowser.open(f"http://localhost:{a.port}/")
         return
     srv.daemon_threads = True
+    watch_console_close()
     if not a.no_tray:
         start_tray(a.port, srv)
     print(f"Scarlett ReMix {'(SIMULATION) ' if a.sim else ''}listening on port {a.port}")
@@ -467,15 +470,34 @@ def main():
 
 
 _shut = False
+_console_handler = None
 
 
-def shutdown_hooks():
+def watch_console_close():
+    """Run from a console: closing its window, logging off or shutting down still sends exit OFF."""
+    global _console_handler
+    import ctypes as C
+    if not C.windll.kernel32.GetConsoleWindow():
+        return
+    reasons = {2: "console closed", 5: "logoff", 6: "Windows shutdown"}
+
+    @C.WINFUNCTYPE(C.c_int, C.c_uint)
+    def handler(event):
+        if event in reasons:
+            shutdown_hooks(reasons[event])
+        return 0                                # let Windows (or Ctrl+C handling) carry on
+
+    _console_handler = handler                  # keep a reference: ctypes callbacks must stay alive
+    C.windll.kernel32.SetConsoleCtrlHandler(handler, 1)
+
+
+def shutdown_hooks(reason="exit"):
     global _shut
     if _shut:
         return
     _shut = True
     try:
-        watcher.shutdown()      # SoundWatcher "exit OFF"
+        watcher.shutdown(reason)    # SoundWatcher "exit OFF"
         ha.stop()
     except Exception as e:
         print("shutdown:", e)

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- **Exit OFF now works when Windows shuts down, restarts or logs off.** Before, Windows ended the app without running the watcher's *OFF at exit*, so the speakers stayed on. The app now handles the end of the Windows session and sends OFF before it closes. It waits at most 3 seconds, and asks for shutdown notice early, while the network is still up. Going to sleep sends OFF too; the next sound after waking turns the speakers on again. Closing the console window of a source run sends OFF as well.
+- The tray tooltip could stop updating after start (it was set before the icon existed).
+
 ## 1.0.1 (2026-11-27)
 
 ### New

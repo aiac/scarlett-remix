@@ -217,20 +217,24 @@ class Watcher:
     def refresh_devices(self):
         self.cmdq.put("devices")
 
-    def shutdown(self):
+    def shutdown(self, reason="exit"):
+        """Exit OFF: the app quits, Windows shuts down or logs off, or the computer goes to sleep.
+        Waits for the requests (a few seconds at most): Windows ends the process right after this returns."""
         if self.cfg.get("active") and self.cfg.get("exit_off"):
+            self.log(f"[WATCHER] OFF ({reason}) {time.strftime('%Y-%m-%d %H:%M:%S')}")
             for i, t in enumerate(self.cfg["targets"]):
-                self._send_target(i, False, "OFF (exit)", wait=True)
+                self._send_target(i, False, f"OFF ({reason})", wait=True, timeout=3)
+            self.on_state = False       # after sleep, the next sound turns the speakers on again
 
     # ------------------------------------------------------------ helpers
-    def _http(self, urls, label, wait=False):
+    def _http(self, urls, label, wait=False, timeout=10):
         urls = [u.strip() for u in urls if u and u.strip()]
         if not urls:
             return
 
         def go(u):
             try:
-                with urllib.request.urlopen(u, timeout=10) as r:
+                with urllib.request.urlopen(u, timeout=timeout) as r:
                     r.read(256)
                 self.last_http = f"{label}: {u} → {r.status}"
             except Exception as e:
@@ -240,15 +244,16 @@ class Watcher:
         for t in ts:
             t.start()
         if wait:
+            end = time.monotonic() + timeout
             for t in ts:
-                t.join(10)
+                t.join(max(0.0, end - time.monotonic()))
 
-    def _send_target(self, i, on, label, wait=False):
+    def _send_target(self, i, on, label, wait=False, timeout=10):
         t = self.cfg["targets"][i]
         urls = t["on_urls"] if on else t["off_urls"]
         if urls:
             self.target_state[i] = on
-            self._http(urls, f"{t['name']} {label}", wait=wait)
+            self._http(urls, f"{t['name']} {label}", wait=wait, timeout=timeout)
 
     def test_urls(self, kind, target=0):
         c = self.cfg
